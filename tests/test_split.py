@@ -33,7 +33,8 @@ def test_partition_sizes_roughly_5_1_1():
 
 
 def test_class_mix_is_balanced():
-    y, lots = _toy()
+    # many small lots, so the balance does not hinge on one sklearn version's shuffle
+    y, lots = _toy(n_lots=700, per_lot=5)
     mix = class_mix(y, lot_grouped_split(y, lots))
     assert (mix.max(axis=1) - mix.min(axis=1)).max() < 0.1
 
