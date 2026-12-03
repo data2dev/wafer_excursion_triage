@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wafer Excursion Triage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a fab defect-review report, read aloud on a video call, graphics-desk standard
+   IDEA the OCAP record of one excursion: signal, confirm, commonality, contain, review, close
+   PICTURE the Edge-Loc control chart, large; click a day to see the real wafer maps behind it
+   COLOUR white / ink, slate marks, alarm red only for out-of-control and the suspect tool, pale slate panels
+   TYPE Source Serif 4 600 headlines + Inter text and figures
+   LAYOUT title + key figures across the top, chart full width beneath, OCAP sections in order; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#eef2f4);--mut:light-dark(#55626b,#a3b3bc);--rule:light-dark(#d3dce1,#2b3b45);--panel:light-dark(#e3ecf0,#18252c);--slate:light-dark(#2e6f8e,#7fb9d6);--red:light-dark(#e3120b,#ff5d52);--pass:light-dark(#d5dbdf,#3b4a53);--fail:light-dark(#1d4f68,#a7d3ea);--shade:light-dark(#f1f5f7,#152027)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.4vw,48px);max-width:22ch}
+h2{font-size:clamp(24px,2.8vw,32px);max-width:30ch}
+h3{font-size:16px;margin:0 0 6px}
+p{margin:.4em 0 0;max-width:70ch}
+.band{padding:clamp(24px,3.6vw,52px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.tab{display:inline-block;background:var(--red);color:#fff;font-weight:600;font-size:14px;padding:4px 10px;margin-bottom:18px}
+.lede{color:var(--mut);font-size:17px;margin-top:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:0;margin:26px 0 8px;border-top:2px solid var(--ink)}
+.kpi{padding:12px 16px 12px 0;border-bottom:1px solid var(--rule)}
+.kpi b{display:block;font:600 clamp(24px,2.6vw,32px)/1.1 Inter,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.kpi span{color:var(--mut);font-size:14px}
+.kpi.alert b{color:var(--red)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);padding:0 max(5vw,16px)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;font-weight:500;padding:12px 10px;border-bottom:3px solid transparent}
+nav a:hover,nav a:focus-visible{border-bottom-color:var(--slate);outline:none}
+section{border-top:1px solid var(--rule)}
+.step{color:var(--red);font:600 14px Inter,sans-serif;margin-bottom:6px}
+.fig{position:relative;min-height:340px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.hero{min-height:clamp(300px,38vw,420px);margin-top:18px}
+svg text{font:13px Inter,sans-serif;fill:var(--mut);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+svg .lbl{fill:var(--ink)}
+.note{font-size:14px;color:var(--mut)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px;margin-top:22px}
+.mult{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px 24px;margin-top:22px}
+.mult .fig{min-height:150px}
+.mult h3{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.mult h3 small{font-weight:400;color:var(--mut);font-size:13px}
+.panel{background:var(--panel);padding:16px 18px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:10px;margin-top:12px}
+.wf{margin:0;text-align:center;font-size:13px;line-height:1.3}
+.wf canvas{width:100%;aspect-ratio:1;display:block}
+.wf.hit canvas{outline:2px solid var(--red);outline-offset:2px;border-radius:50%}
+.wf figcaption{margin-top:5px;color:var(--mut)}
+.wf figcaption b{color:var(--ink);font-weight:600}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:0 6px;border:1px solid var(--slate);color:var(--slate);border-radius:3px;margin-top:2px}
+.rows{margin-top:14px}
+.rowh{font-weight:600;font-size:14px;margin:16px 0 4px;padding-bottom:4px;border-bottom:1px solid var(--rule)}
+.row{display:grid;grid-template-columns:5.5em minmax(0,1fr) max-content;gap:10px;align-items:center;padding:5px 0;font-size:14px}
+.track{position:relative;height:18px;background:var(--shade)}
+.bar{position:absolute;inset:0 auto 0 0;background:var(--slate)}
+.row.top .bar{background:var(--red)}
+.row.top{font-weight:600}
+.tick{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.val{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:14px}
+th{text-align:left;font-weight:600;border-bottom:2px solid var(--ink);padding:8px 10px 8px 0;white-space:nowrap}
+td{border-bottom:1px solid var(--rule);padding:8px 10px 8px 0;vertical-align:top}
+#events td:nth-child(-n+2){white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody tr.pick{cursor:pointer}
+tbody tr.pick:hover{background:var(--shade)}
+tbody tr.sel{background:var(--panel)}
+tbody tr:focus-visible{outline:2px solid var(--slate);outline-offset:-2px}
+.call{font-weight:600;white-space:nowrap}
+.call.systematic{color:var(--red)}
+.call.isolated{color:var(--slate)}
+.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px;margin-top:12px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:0;border-top:2px solid var(--ink);margin-top:16px}
+.figs div{padding:10px 14px 10px 0;border-bottom:1px solid var(--rule)}
+.figs b{display:block;font:600 26px/1.15 Inter,sans-serif;white-space:nowrap}
+.figs span{font-size:14px;color:var(--mut)}
+ul{padding-left:1.2em;margin:.5em 0 0}
+li{margin:.3em 0;max-width:72ch}
+#tip{position:fixed;z-index:20;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.4;padding:7px 9px;max-width:260px;display:none}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mut);margin-top:8px}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px}
+.sw{display:inline-block;width:11px;height:11px;vertical-align:-1px;margin-right:5px}
+footer{color:var(--mut);font-size:14px}
+@media(max-width:600px){.gal{grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}.strip{grid-template-columns:repeat(auto-fill,minmax(64px,1fr))}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mut);text-align:left}.row{grid-template-columns:4.6em minmax(0,1fr)}.row .val{grid-column:2;text-align:left}}
+@media(prefers-reduced-motion:no-preference){.wf canvas{transition:transform .15s}.wf:hover canvas{transform:scale(1.06)}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="tab">Defect review</div>
+  <h1 id="title">Edge-Loc excursion traced to etch tool ETC03, one day after its PM</h1>
+  <p class="lede">Wafer maps and every ADC classification are real (WM-811K, classified out-of-fold, so no wafer is scored by a model that saw its lot). Dates, the process route, tools and the PM log are simulated, so the workflow can be tested on an excursion whose root cause is known.</p>
+  <div class="kpis" id="kpis"></div>
+</div></header>
+<nav aria-label="OCAP steps"><div class="wrap">
+  <a href="#detect">1 Detect</a><a href="#health">2 Line health</a><a href="#commonality">3 Commonality</a><a href="#contain">4 Contain</a><a href="#review">5 Review and audit</a><a href="#closeout">6 Close out</a>
+</div></nav>
+
+<section class="band" id="detect"><div class="wrap">
+  <div class="step">Step 1 · Detect and confirm</div>
+  <h2 id="detect-h">The Edge-Loc chart breaks its limit on Oct 16</h2>
+  <p>Daily share of inspected wafers that ADC classifies as Edge-Loc, with limits from the first 30 days. Hover any day for its numbers; click one to see the wafers behind it.</p>
+  <div class="fig hero" id="hero"><svg role="img" aria-label="Edge-Loc control chart"></svg></div>
+  <div class="legend"><span><i style="background:var(--slate)"></i>Edge-Loc rate</span><span><i style="border-top:2px dashed var(--mut);height:0"></i>Upper control limit</span><span><i style="background:var(--mut)"></i>Center line</span><span><span class="sw" style="background:var(--red);border-radius:50%"></span>Out of control</span><span><span class="sw" style="background:var(--shade);border:1px solid var(--rule)"></span>Phase I baseline</span></div>
+  <div class="panel" style="margin-top:20px">
+    <h3 id="gal-h"></h3>
+    <p class="note" id="gal-note"></p>
+    <div class="gal" id="gal"></div>
+  </div>
+</div></section>
+
+<section class="band" id="health"><div class="wrap">
+  <div class="step">Step 2 · Line health</div>
+  <h2>Only Edge-Loc moved; the one other signal is a single Donut lot</h2>
+  <p>All eight pattern charts over the same 60 days. Rare patterns use exact binomial limits (fewer than 5 expected wafers a day); the rest use Western Electric rules 1 to 4 on the upper side, since a drop in defects needs no action.</p>
+  <div class="mult" id="mult"></div>
+</div></section>
+
+<section class="band" id="commonality"><div class="wrap">
+  <div class="step">Step 3 · Commonality</div>
+  <h2 id="com-h"></h2>
+  <p id="com-p"></p>
+  <div class="grid2">
+    <div>
+      <h3>Edge-Loc rate by tool, Oct 14 to 16</h3>
+      <p class="note">Bar: signal window. Black tick: same tool in the baseline. Right: wafers and Bonferroni-adjusted p over all 10 tools.</p>
+      <div class="rows" id="rows"></div>
+    </div>
+    <div>
+      <h3>ETCH tools over time, with the PM log</h3>
+      <p class="note">3-day rolling Edge-Loc rate. Dotted lines are PMs; ETC01 also had one, so the log alone does not name the tool.</p>
+      <div class="fig" id="tl" style="min-height:320px"><svg role="img" aria-label="Edge-Loc rate by ETCH tool"></svg></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="contain"><div class="wrap">
+  <div class="step">Step 4 · Contain and disposition</div>
+  <h2 id="con-h"></h2>
+  <p id="con-p"></p>
+  <div class="scroll"><table class="stack" id="lots"><thead><tr><th>Lot</th><th>ETCH run</th><th class="n">Wafers</th><th class="n">Edge-Loc</th><th class="n">To review</th><th>Call</th><th>Disposition</th></tr></thead><tbody></tbody></table></div>
+  <div class="panel" style="margin-top:20px">
+    <h3 id="lot-h"></h3>
+    <p class="note">Every wafer in slot order. Red ring: ADC calls it Edge-Loc. "Review": ADC confidence below 0.95, so a person checks it.</p>
+    <div class="strip" id="strip"></div>
+  </div>
+</div></section>
+
+<section class="band" id="review"><div class="wrap">
+  <div class="step">Step 5 · Keeping ADC honest</div>
+  <h2>Uncertain wafers go to a person, and that caught every Edge-Loc wafer ADC missed</h2>
+  <div class="figs" id="revfigs"></div>
+  <div class="grid2">
+    <div>
+      <h3>Errors caught vs. review load</h3>
+      <div class="fig" id="curve" style="min-height:260px"><svg role="img" aria-label="Review trade-off curve"></svg></div>
+    </div>
+    <div>
+      <h3>The 3 excursion wafers ADC missed</h3>
+      <p class="note">All three had confidence below 0.95, so all three went to manual review.</p>
+      <div class="gal" id="missed"></div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div>
+      <h3>Audit: the dataset's own Test set copies its Training set</h3>
+      <p id="dup-p"></p>
+      <div class="gal" id="dups" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div>
+    </div>
+    <div>
+      <h3>Audit: ADC is at least 98% sure and disagrees with the label</h3>
+      <p id="cd-p"></p>
+      <div id="cd"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="closeout"><div class="wrap">
+  <div class="step">Step 6 · Close out and weekly summary</div>
+  <h2 id="close-h"></h2>
+  <div class="scroll"><table class="stack" id="events"><thead><tr><th>Date</th><th>Chart</th><th>Signal</th><th>Finding</th><th>Action</th></tr></thead><tbody></tbody></table></div>
+  <div class="grid2">
+    <div>
+      <h3>Actions</h3>
+      <ul id="actions"></ul>
+    </div>
+    <div>
+      <h3>Next steps beyond this demo</h3>
+      <ul>
+        <li>Link each defect pattern to SORT yield (kill ratio) so dispositions weigh real yield impact, not only defect counts.</li>
+        <li>Send held wafers to failure analysis to confirm the clamp-ring mechanism before closing the root cause.</li>
+        <li>Add an edge-pattern check on the first lots after every ETCH PM, so this failure mode is caught at requalification.</li>
+        <li>Improve Scratch detection (line features or a CNN); it is ADC's weakest class at F1 0.48.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="grid2">
+    <div>
+      <h3>What is real and what is simulated</h3>
+      <div class="scroll"><table><tbody>
+        <tr><td>Wafer maps and pattern labels</td><td><b>Real</b> (WM-811K)</td></tr>
+        <tr><td>ADC classification and confidence</td><td><b>Real</b> model output, out-of-fold</td></tr>
+        <tr><td>Label audit findings</td><td><b>Real</b></td></tr>
+        <tr><td>Dates, route, tools, PM log</td><td>Simulated</td></tr>
+        <tr><td>The excursion</td><td>Simulated timing and tool; real Edge-Loc wafers of the same product placed into the hit lots</td></tr>
+      </tbody></table></div>
+    </div>
+    <div>
+      <h3>How robust is this?</h3>
+      <p id="rob-p"></p>
+      <p class="note">Code, tests and full reports: github.com/data2dev/wafer_excursion_triage</p>
+    </div>
+  </div>
+</div></section>
+<footer class="band"><div class="wrap">Built from WM-811K (Wu, Jang and Chen, 2015, via Kaggle). Feature-based ADC: 37 spatial features, gradient boosting, macro-F1 0.86 on a lot-grouped test split.</div></footer>
+<div id="tip" role="tooltip"></div>
+<script id="data" type="application/json">/*__DATA__*/null</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent);
+const S = D.summary, R = D.review_summary, P = D.pattern, CH = D.charts;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct = (x, d = 1) => (x * 100).toFixed(d) + '%';
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const md = s => { const [y, m, d] = s.slice(0, 10).split('-').map(Number); return MON[m - 1] + ' ' + d; };
+const day = i => md(D.dates[i]);
+const hm = s => md(s) + ', ' + s.slice(11, 16);
+const pv = p => p < 0.001 ? p.toExponential(1).replace('e-', 'e−') : p.toFixed(2);
+const sig = S.first_signal.day, top = S.commonality_top, C = S.containment;
+
+/* resolved colours for canvas */
+let COL = {};
+const probe = document.createElement('i'); document.body.appendChild(probe);
+const resolve = () => { for (const k of ['pass','fail','red','slate','mut','ink']) { probe.style.color = `var(--${k})`; COL[k] = getComputedStyle(probe).color; } };
+resolve();
+
+/* wafer maps */
+const cache = {};
+function cells(id) {
+  if (cache[id]) return cache[id];
+  const [r, c, b] = D.maps[id]; const bin = atob(b); const a = new Uint8Array(r * c);
+  for (let i = 0; i < r * c; i++) a[i] = (bin.charCodeAt(i >> 2) >> ((i & 3) * 2)) & 3;
+  return cache[id] = [r, c, a];
+}
+function paint(cv) {
+  const id = cv.dataset.id; if (!D.maps[id]) return;
+  const [r, c, a] = cells(id); const px = Math.max(48, Math.round(cv.clientWidth || 80));
+  const dpr = window.devicePixelRatio || 1; const W = Math.round(px * dpr);
+  cv.width = W; cv.height = W; const g = cv.getContext('2d'); g.clearRect(0, 0, W, W);
+  const s = W / Math.max(r, c), ox = (W - c * s) / 2, oy = (W - r * s) / 2;
+  for (let i = 0; i < r; i++) for (let j = 0; j < c; j++) {
+    const v = a[i * c + j]; if (!v) continue;
+    g.fillStyle = v === 2 ? COL.fail : COL.pass;
+    g.fillRect(ox + j * s, oy + i * s, Math.ceil(s), Math.ceil(s));
+  }
+}
+const paintIn = el => el.querySelectorAll('canvas[data-id]').forEach(paint);
+const tile = (id, cap, hit, extra = '') => `<figure class="wf${hit ? ' hit' : ''}"><canvas data-id="${id}" aria-hidden="true"></canvas><figcaption>${cap}${extra}</figcaption></figure>`;
+
+/* tooltip */
+const tip = $('#tip');
+const showTip = (e, html) => { tip.innerHTML = html; tip.style.display = 'block'; const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8); tip.style.left = x + 'px'; tip.style.top = (e.clientY + 14) + 'px'; };
+const hideTip = () => { tip.style.display = 'none'; };
+
+/* header figures */
+$('#kpis').innerHTML = [
+  ['alert', day(sig), `Edge-Loc out of control, ${S.first_signal.days_after_pm} day after the ETC03 PM`],
+  ['', pct(S.first_signal.rate), `of wafers that day vs. ${pct(S.baseline_rate)} baseline`],
+  ['alert', top.tool, `${pct(top.rate_window)} Edge-Loc vs. ${pct(D.commonality.filter(r => r.step === top.step && r.tool !== top.tool).reduce((a, r) => a + r.pattern_wafers_window, 0) / D.commonality.filter(r => r.step === top.step && r.tool !== top.tool).reduce((a, r) => a + r.wafers_window, 0))} on other ETCH tools`],
+  ['', `${C.lots_at_risk} lots`, `${C.wafers_at_risk} wafers contained, ${C.triage_counts.systematic} held as systematic`],
+  ['', `${S.close_out.days_after_fix} days`, 'back in control after the inhibit'],
+].map(([c, b, s]) => `<div class="kpi ${c}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+
+/* control chart */
+function pchart(svg, ch, o = {}) {
+  const draw = () => {
+    const W = svg.clientWidth, H = svg.clientHeight; if (!W || !H) return;
+    const small = W < 520 || o.small;
+    const m = { l: small ? 40 : 48, r: o.small ? 6 : 14, t: o.small ? 8 : 26, b: 24 };
+    const n = ch.p.length, iw = W - m.l - m.r, ih = H - m.t - m.b;
+    const top0 = Math.max(...ch.p, ...ch.ucl) * 1.08 || 0.01;
+    const st = [0.001, 0.0025, 0.005, 0.01, 0.02, 0.025, 0.05].find(v => top0 / v <= (o.small ? 3 : 5)) || 0.1;
+    const ymax = Math.ceil(top0 / st) * st;
+    const X = i => m.l + (i + 0.5) * iw / n, Y = v => m.t + ih - v / ymax * ih;
+    let h = `<rect x="${m.l}" y="${m.t}" width="${X(D.phase1 - 0.5) - m.l}" height="${ih}" fill="var(--shade)"/>`;
+    const dec = st < 0.01 ? (st < 0.005 ? 2 : 1) : 0;
+    for (let v = 0; v <= ymax + 1e-9; v += st) h += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)" stroke-width="1"/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end">${(v * 100).toFixed(dec)}%</text>`;
+    const step = small ? 21 : 14;
+    for (let i = 0; i < n; i += step) h += `<text x="${X(i)}" y="${H - 6}" text-anchor="middle">${day(i)}</text>`;
+    let u = ''; ch.ucl.forEach((v, i) => { const x0 = X(i - 0.5), x1 = X(i + 0.5); u += (i ? 'L' : 'M') + x0 + ',' + Y(v) + 'L' + x1 + ',' + Y(v); });
+    h += `<path d="${u}" fill="none" stroke="var(--mut)" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+    h += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(ch.cl)}" y2="${Y(ch.cl)}" stroke="var(--mut)" stroke-width="1.2"/>`;
+    (o.marks || []).forEach(([i, long, short], k) => { const label = W < 600 && short ? short : long; const x = X(i) + (k ? 0.5 : -0.5) * iw / n; h += `<line x1="${x}" x2="${x}" y1="${m.t - 14}" y2="${m.t + ih}" stroke="var(--ink)" stroke-dasharray="2 3"/><text class="lbl" x="${x + (k ? 5 : -5)}" y="${m.t - 4}" text-anchor="${k ? 'start' : 'end'}">${esc(label)}</text>`; });
+    h += `<polyline points="${ch.p.map((v, i) => X(i) + ',' + Y(v)).join(' ')}" fill="none" stroke="${o.color || 'var(--slate)'}" stroke-width="2" stroke-linejoin="round"/>`;
+    if (!o.small) ch.p.forEach((v, i) => { h += `<circle cx="${X(i)}" cy="${Y(v)}" r="${o.sel === i ? 5.5 : 3}" fill="${o.sel === i ? 'var(--ink)' : 'var(--slate)'}" stroke="var(--bg)" stroke-width="1.5"/>`; });
+    ch.ooc.forEach(i => { h += `<circle cx="${X(i)}" cy="${Y(ch.p[i])}" r="${o.small ? 4.5 : 7}" fill="var(--red)" stroke="var(--bg)" stroke-width="2"/>`; });
+    if (o.note && W >= 600) { const i = o.note; h += `<text class="lbl" x="${X(i) - 10}" y="${Y(ch.p[i]) + 4}" text-anchor="end">${esc(day(i))}: ${pct(ch.p[i])}, limit ${pct(ch.ucl[i])}</text>`; }
+    for (let i = 0; i < n; i++) h += `<rect data-i="${i}" x="${X(i - 0.5)}" y="${m.t}" width="${iw / n}" height="${ih}" fill="transparent" style="cursor:${o.onPick ? 'pointer' : 'default'}"/>`;
+    svg.innerHTML = h;
+  };
+  svg.onpointermove = e => { const i = e.target.dataset?.i; if (i == null) return hideTip(); const k = +i; const rule = ch.rules[k] ? `<br><b>${ch.rules[k].join('; ')}</b>` : ''; showTip(e, `<b>${day(k)}</b>${k < D.phase1 ? ' (baseline)' : ''}<br>${ch.k[k]} of ${ch.n[k]} wafers = ${pct(ch.p[k], 2)}<br>Limit ${pct(ch.ucl[k], 2)}${rule}`); };
+  svg.onpointerleave = hideTip;
+  if (o.onPick) svg.onclick = e => { const i = e.target.dataset?.i; if (i != null) o.onPick(+i); };
+  draw(); return draw;
+}
+
+/* step 1: hero + gallery */
+const heroSvg = $('#hero svg');
+const pmDay = S.first_signal.day - S.first_signal.days_after_pm;
+const gdays = Object.keys(D.gallery).map(Number);
+let selDay = sig, drawHero;
+function gallery(i) {
+  const ids = D.gallery[i];
+  const lotOf = {}; D.lots.forEach(l => l.w.forEach(w => { lotOf[w[0]] = l.lot; }));
+  $('#gal-h').textContent = `${day(i)}: ${CH[P].k[i]} wafers classified Edge-Loc out of ${CH[P].n[i]}`;
+  if (!ids) { $('#gal-note').textContent = `Maps are included for ${day(gdays[0])} to ${day(gdays[gdays.length - 1])}. Click a day in that range.`; $('#gal').innerHTML = ''; return; }
+  const susp = ids.filter(id => lotOf[id]).length;
+  $('#gal-note').textContent = i === sig ? `Confirm: these are real maps, and they show the edge pattern. ${susp} of them come from lots run on ${top.tool}.` : (susp ? `${susp} of these come from lots run on ${top.tool} after its PM.` : 'A normal day: scattered Edge-Loc wafers from many lots.');
+  $('#gal').innerHTML = ids.map(id => tile(id, lotOf[id] ? `<b>${esc(top.tool)}</b>` : '&nbsp;', !!lotOf[id])).join('');
+  paintIn($('#gal'));
+}
+const heroOpts = () => ({ sel: selDay, note: sig, marks: [[pmDay - 0.5 + 7 / 24, 'PM on ' + top.tool, 'PM'], [sig + 1 - 0.5 + 8 / 24, top.tool + ' inhibited', 'Inhibit']], onPick: i => { selDay = i; drawHero(); gallery(i); } });
+drawHero = () => pchart(heroSvg, CH[P], heroOpts());
+new ResizeObserver(() => drawHero()).observe(heroSvg);
+gallery(sig);
+
+/* step 2: small multiples */
+const pats = Object.keys(CH);
+$('#mult').innerHTML = pats.map(p => `<div><h3>${esc(p)} <small>${CH[p].ooc.length ? CH[p].ooc.map(day).join(', ') : 'in control'}</small></h3><p class="note" style="margin:0">${esc(CH[p].method)}</p><div class="fig" data-p="${esc(p)}"><svg role="img" aria-label="${esc(p)} control chart"></svg></div></div>`).join('');
+const multDraws = [...document.querySelectorAll('#mult .fig')].map(f => { const p = f.dataset.p; const sv = f.querySelector('svg'); const fn = () => pchart(sv, CH[p], { small: true, color: p === P ? 'var(--red)' : 'var(--slate)' }); return [sv, fn]; });
+const roM = new ResizeObserver(() => multDraws.forEach(([, fn]) => fn())); multDraws.forEach(([sv]) => roM.observe(sv));
+
+/* step 3: commonality */
+const others = D.commonality.filter(r => r.step === top.step && r.tool !== top.tool);
+const nb = S.next_best;
+$('#com-h').textContent = `One tool stands out: ${top.tool} ran ${pct(top.rate_window)} Edge-Loc, ${(top.lift_vs_other_tools).toFixed(1)} times the other ETCH tools`;
+$('#com-p').textContent = `Every step shows a little excess in the window, because the hit lots pass through all three steps. Only ${top.tool} is significant (adjusted p ${pv(top.p_adjusted)}); the next best, ${nb.step} ${nb.tool}, is not (adjusted p ${pv(nb.p_adjusted)}). Its rise starts right after its PM (${hm(S.faulty_pm)}). Action: inhibit ${top.tool} on ${hm(S.tool_inhibited)} and check the chuck and clamp-ring set-up.`;
+const maxR = Math.max(...D.commonality.map(r => r.rate_window)) * 1.08;
+$('#rows').innerHTML = Object.keys(D.route).map(st => `<div class="rowh">${esc(st)}</div>` + D.commonality.filter(r => r.step === st).sort((a, b) => a.tool < b.tool ? -1 : 1).map(r => `<div class="row${r.tool === top.tool ? ' top' : ''}"><span>${esc(r.tool)}</span><div class="track"><div class="bar" style="width:${r.rate_window / maxR * 100}%"></div><div class="tick" style="left:${r.rate_reference / maxR * 100}%"></div></div><span class="val">${pct(r.rate_window)} · n ${r.wafers_window} · p ${pv(r.p_adjusted)}</span></div>`).join('')).join('');
+const tlSvg = $('#tl svg');
+const drawTl = () => {
+  const W = tlSvg.clientWidth, H = tlSvg.clientHeight; if (!W || !H) return;
+  const tools = Object.keys(D.timeline), n = D.dates.length;
+  const m = { l: 44, r: W < 520 ? 44 : 56, t: 40, b: 24 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const ymax = Math.max(...tools.flatMap(t => D.timeline[t].filter(v => v != null))) * 1.1;
+  const X = i => m.l + i * iw / (n - 1), Y = v => m.t + ih - v / ymax * ih;
+  const tX = s => { const [y, mo, d] = s.slice(0, 10).split('-').map(Number); const [y0, m0, d0] = D.dates[0].split('-').map(Number); const dd = (Date.UTC(y, mo - 1, d) - Date.UTC(y0, m0 - 1, d0)) / 864e5 + (+s.slice(11, 13) + +s.slice(14, 16) / 60) / 24; return X(dd); };
+  let h = '';
+  for (let k = 0; k <= 4; k++) { const v = ymax / 1.1 * k / 4; h += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end">${(v * 100).toFixed(0)}%</text>`; }
+  for (let i = 0; i < n; i += (W < 520 ? 21 : 14)) h += `<text x="${X(i)}" y="${H - 6}" text-anchor="middle">${day(i)}</text>`;
+  D.pm.filter(p => p.step === top.step).forEach((p, k) => { const x = tX(p.time); h += `<line x1="${x}" x2="${x}" y1="${m.t - 4}" y2="${m.t + ih}" stroke="var(--ink)" stroke-dasharray="2 3"/><text class="lbl" x="${x + 4}" y="${m.t - 24 + (k % 3) * 11}" style="font-size:12px">${esc(p.tool)}</text>`; });
+  const ends = [];
+  tools.forEach(t => { const isTop = t === top.tool; const pts = D.timeline[t].map((v, i) => v == null ? null : X(i) + ',' + Y(v)).filter(Boolean).join(' '); h += `<polyline points="${pts}" fill="none" stroke="${isTop ? 'var(--red)' : 'var(--mut)'}" stroke-width="${isTop ? 2.6 : 1.2}" opacity="${isTop ? 1 : .75}"/>`; ends.push([t, Y(D.timeline[t][n - 1]), isTop]); });
+  ends.sort((a, b) => a[1] - b[1]); for (let k = 1; k < ends.length; k++) if (ends[k][1] - ends[k - 1][1] < 14) ends[k][1] = ends[k - 1][1] + 14;
+  ends.forEach(([t, y, isTop]) => { h += `<text x="${W - m.r + 6}" y="${y + 4}" class="${isTop ? 'lbl' : ''}" style="${isTop ? 'font-weight:600;fill:var(--red)' : ''}">${esc(t)}</text>`; });
+  tlSvg.innerHTML = h;
+};
+new ResizeObserver(drawTl).observe(tlSvg);
+
+/* step 4: containment */
+$('#con-h').textContent = `${C.lots_at_risk} lots ran on ${top.tool} between its PM and the inhibit; ${C.triage_counts.systematic} are held whole`;
+$('#con-p').textContent = `Lots at risk: every lot processed on ${top.tool} from ${hm(C.since)} to ${hm(C.until)}, ${C.wafers_at_risk} wafers. Each lot is rolled up and called systematic (Edge-Loc on 30% or more of its wafers), isolated (1 to 3 wafers, normal background) or clean. Click a lot to see its wafers.`;
+let selLot = D.lots[0].lot;
+const drawLots = () => {
+  $('#lots tbody').innerHTML = D.lots.map(l => `<tr class="pick${l.lot === selLot ? ' sel' : ''}" tabindex="0" data-lot="${esc(l.lot)}"><td data-l="Lot"><b>${esc(l.lot)}</b></td><td data-l="ETCH run">${esc(hm(l.etch_time))}</td><td class="n" data-l="Wafers">${l.wafers}</td><td class="n" data-l="Edge-Loc">${l.hits}</td><td class="n" data-l="To review">${l.review}</td><td data-l="Call"><span class="call ${esc(l.triage)}">${esc(l.triage)}</span></td><td data-l="Disposition">${esc(l.disposition)}</td></tr>`).join('');
+  const l = D.lots.find(x => x.lot === selLot);
+  $('#lot-h').textContent = `${l.lot}: ${l.hits} of ${l.wafers} wafers Edge-Loc, ${l.review} to review, called ${l.triage}`;
+  $('#strip').innerHTML = l.w.map(([id, slot, pred, conf]) => tile(id, `#${slot} <b>${esc(pred)}</b><br>${(conf * 100).toFixed(0)}%`, pred === P, conf < 0.95 ? '<br><span class="badge">Review</span>' : '')).join('');
+  paintIn($('#strip'));
+};
+$('#lots tbody').addEventListener('click', e => { const tr = e.target.closest('tr'); if (tr) { selLot = tr.dataset.lot; drawLots(); } });
+$('#lots tbody').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset.lot) { e.preventDefault(); selLot = e.target.dataset.lot; drawLots(); document.querySelector(`#lots tr[data-lot="${CSS.escape(selLot)}"]`)?.focus(); } });
+drawLots();
+
+/* step 5: review + audit */
+const RT = R.routing, DU = R.duplicates, CD = R.confident_disagreements;
+$('#revfigs').innerHTML = [
+  [pct(RT.review_share), `of wafers sent to review (confidence below ${RT.threshold})`],
+  [pct(RT.errors_caught, 0), 'of ADC errors land in review'],
+  [`${RT.macro_f1_before_review.toFixed(2)} → ${RT.effective_macro_f1.toFixed(2)}`, 'macro-F1, ADC alone → after review'],
+  [`${RT.scratch_recall_before.toFixed(2)} → ${RT.scratch_recall_effective.toFixed(2)}`, 'Scratch recall, ADC alone → after review'],
+].map(([b, s]) => `<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+const cvSvg = $('#curve svg');
+const drawCurve = () => {
+  const W = cvSvg.clientWidth, H = cvSvg.clientHeight; if (!W || !H) return;
+  const m = { l: 44, r: 16, t: 14, b: 40 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const c = D.curve, xmax = Math.max(...c.map(d => d.review_share)) * 1.05;
+  const X = v => m.l + v / xmax * iw, Y = v => m.t + ih - v * ih;
+  let h = '';
+  [0, .25, .5, .75, 1].forEach(v => { h += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end">${v * 100}%</text>`; });
+  [0, .02, .04, .06, .08].filter(v => v <= xmax).forEach(v => { h += `<text x="${X(v)}" y="${m.t + ih + 18}" text-anchor="middle">${v * 100}%</text>`; });
+  h += `<text x="${m.l + iw / 2}" y="${H - 4}" text-anchor="middle">wafers sent to review</text>`;
+  h += `<polyline points="${c.map(d => X(d.review_share) + ',' + Y(d.errors_caught)).join(' ')}" fill="none" stroke="var(--slate)" stroke-width="2.2"/>`;
+  const pt = c.find(d => Math.abs(d.threshold - RT.threshold) < 1e-6);
+  h += `<circle cx="${X(pt.review_share)}" cy="${Y(pt.errors_caught)}" r="6" fill="var(--red)" stroke="var(--bg)" stroke-width="2"/><text class="lbl" x="${X(pt.review_share) + 10}" y="${Y(pt.errors_caught) + 22}">threshold ${RT.threshold}: ${pct(pt.review_share)} reviewed,</text><text class="lbl" x="${X(pt.review_share) + 10}" y="${Y(pt.errors_caught) + 38}">${pct(pt.errors_caught, 0)} of errors caught</text>`;
+  cvSvg.innerHTML = h;
+};
+new ResizeObserver(drawCurve).observe(cvSvg);
+$('#missed').innerHTML = D.missed.map(([id, lot, slot, pred, conf]) => tile(id, `${esc(lot)} #${slot}<br>ADC <b>${esc(pred)}</b> ${(conf * 100).toFixed(0)}%`, false, '<br><span class="badge">Review</span>')).join('');
+$('#dup-p').textContent = `${DU.groups.toLocaleString()} groups of byte-identical maps. ${DU.groups_spanning_original_train_test.toLocaleString()} link the original Training and Test sets: Training wafers from lots 1 to 999 reappear in Test under lot numbers above 40,000. ${DU.groups_conflicting_labels} identical maps carry different labels; two are shown. Our lot-grouped scores barely move without them (macro-F1 ${DU.macro_f1_all.toFixed(3)} → ${DU.macro_f1_excluding_twins.toFixed(3)}).`;
+$('#dups').innerHTML = D.dup_pairs.slice(0, 2).flat().map(([id, lot, slot, lab, split]) => tile(id, `${esc(lot)} #${slot}<br><b>${esc(lab)}</b> · ${esc(split)}`, false)).join('');
+$('#cd-p').textContent = `${CD.wafers.toLocaleString()} wafers to review, not to relabel automatically. Some are ADC misses; others sit on a fuzzy boundary between classes, which calls for a shared reference catalog of example maps.`;
+const why = { 'Scratch→none': 'Mostly real thin scratch lines: ADC is wrong, with high confidence.', 'Edge-Ring→Edge-Loc': 'Partial edge arcs rather than full rings: a class boundary, and ADC is arguably right.', 'Loc→Edge-Loc': 'Clusters that touch the edge: a class boundary.' };
+$('#cd').innerHTML = D.audit.map(a => `<div class="rowh">Label ${esc(a.label)}, ADC ${esc(a.adc)}: ${a.count} wafers</div><p class="note" style="margin:0">${esc(why[a.label + '→' + a.adc] || '')}</p><div class="gal" style="grid-template-columns:repeat(6,minmax(0,1fr))">${a.w.map(([id]) => tile(id, '', false)).join('')}</div>`).join('');
+paintIn($('#review'));
+
+/* step 6: close out */
+$('#close-h').textContent = `${top.tool} inhibited, ${C.lots_held} lots on hold, and the Edge-Loc chart back at baseline`;
+const evs = [[D.dates[sig], P, `${pct(S.first_signal.rate)} vs. limit ${pct(S.first_signal.ucl)}; ${S.first_signal.rules.join('; ')}`, `Excursion on ${top.tool} (adjusted p ${pv(top.p_adjusted)}), starting at its PM (${hm(S.faulty_pm)})`, `Inhibit ${top.tool}; hold ${C.triage_counts.systematic} lots whole and flagged wafers in ${C.triage_counts.isolated || 0} more; release ${C.triage_counts.clean || 0} after sample review`]]
+  .concat(D.events.map(e => [e.date, e.pattern, `${pct(e.rate)} vs. limit ${pct(e.ucl)}`, `${e.call}: lot ${e.top_lot}, ${e.top_lot_pattern_wafers} ${e.pattern} wafers`, `Hold lot ${e.top_lot} for review; no commonality action`]));
+$('#events tbody').innerHTML = evs.map(r => `<tr>${r.map((c, k) => `<td data-l="${['Date','Chart','Signal','Finding','Action'][k]}">${k === 0 ? '<b>' + esc(md(c)) + '</b>' : esc(c)}</td>`).join('')}</tr>`).join('');
+$('#actions').innerHTML = [
+  `Inhibited ${top.tool} on ${hm(S.tool_inhibited)}, the morning after the signal.`,
+  `Equipment: check chuck and clamp-ring alignment from the PM on ${hm(S.faulty_pm)}, then requalify before release.`,
+  `Held ${C.triage_counts.systematic} systematic lots whole and the flagged wafers in ${C.triage_counts.isolated} isolated lots; ${C.low_confidence_wafers} at-risk wafers go to manual review.`,
+  `Verified the fix: ${S.close_out.days_after_fix} days in control after the inhibit, mean ${pct(S.close_out.mean_rate_after_fix)} vs. ${pct(S.baseline_rate)} baseline.`,
+].map(t => `<li>${esc(t)}</li>`).join('');
+const RB = S.robustness;
+$('#rob-p').textContent = `The same scenario re-run with ${RB.seeds} random seeds: the chart and commonality named the right tool, with no earlier false alarm, in ${RB.correct_tool_no_prior_false_alarm} of ${RB.seeds} runs, with a median detection time of ${RB.median_detection_lag_days} day. In the miss, the chart fired on the PM day itself and another tool happened to line up with the few hit lots, which is why the tool timeline and PM log are checked alongside the p-value.`;
+
+/* theme changes: re-resolve canvas colours */
+const repaint = () => { resolve(); paintIn(document.body); };
+new MutationObserver(repaint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', repaint);
+const roC = new ResizeObserver(() => paintIn(document.body)); roC.observe(document.body);
+}
+</script>
+</body>
+</html>
