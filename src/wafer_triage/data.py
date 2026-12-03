@@ -14,6 +14,7 @@ Raw columns in LSWMD.pkl:
 
 from __future__ import annotations
 
+import pickle
 import sys
 from pathlib import Path
 
@@ -100,8 +101,43 @@ def clean(raw: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+def read_raw(path: str | Path) -> pd.DataFrame:
+    """Read LSWMD.pkl as the raw DataFrame.
+
+    The file was pickled under Python 2 with an old pandas, so it needs the
+    module shim above and latin-1 decoding of Python 2 byte strings.
+    """
+    _install_pickle_shim()
+    try:
+        return pd.read_pickle(path)
+    except UnicodeDecodeError:
+        pass
+    try:
+        from pandas.compat.pickle_compat import Unpickler
+    except ImportError:  # private pandas API; fall back to the stdlib
+        Unpickler = pickle.Unpickler
+    with open(path, "rb") as f:
+        return Unpickler(f, encoding="latin1").load()
+
+
 def load(path: str | Path) -> pd.DataFrame:
     """Load LSWMD.pkl from disk and return the cleaned frame."""
-    _install_pickle_shim()
-    raw = pd.read_pickle(path)
-    return clean(raw)
+    return clean(read_raw(path))
+
+
+DEFAULT_CACHE = Path("data/processed/wm811k_clean.pkl")
+
+
+def load_cached(raw_path: str | Path | None = None, cache: str | Path = DEFAULT_CACHE):
+    """Return the cleaned frame, reading a modern-pickle cache when present.
+
+    The first call reads LSWMD.pkl (about 30 s, downloading it if
+    ``raw_path`` is None) and writes the cache; later calls take a few seconds.
+    """
+    cache = Path(cache)
+    if cache.exists():
+        return pd.read_pickle(cache)
+    df = load(raw_path if raw_path is not None else download())
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    df.to_pickle(cache, protocol=pickle.HIGHEST_PROTOCOL)
+    return df

@@ -40,3 +40,34 @@ def test_clean_columns_and_counts():
     assert abs(df.loc[0, "fail_ratio"] - 1 / 6) < 1e-9
     assert pd.isna(df.loc[1, "fail_ratio"])
     assert (df.loc[0, "map_rows"], df.loc[0, "map_cols"]) == (3, 3)
+
+
+def test_read_raw_falls_back_to_latin1(tmp_path, monkeypatch):
+    """LSWMD.pkl is a Python 2 pickle: pd.read_pickle raises UnicodeDecodeError."""
+    import wafer_triage.data as data
+
+    path = tmp_path / "raw.pkl"
+    _raw_frame().to_pickle(path)
+
+    def py2_failure(*args, **kwargs):
+        raise UnicodeDecodeError("ascii", b"\x9a", 0, 1, "ordinal not in range(128)")
+
+    monkeypatch.setattr(data.pd, "read_pickle", py2_failure)
+    raw = data.read_raw(path)
+    assert list(raw.columns) == list(_raw_frame().columns)
+    assert len(raw) == 2
+
+
+def test_load_cached_writes_then_reads(tmp_path):
+    from wafer_triage.data import load_cached
+
+    raw_path = tmp_path / "LSWMD.pkl"
+    cache = tmp_path / "processed" / "clean.pkl"
+    _raw_frame().to_pickle(raw_path)
+
+    first = load_cached(raw_path, cache=cache)
+    assert cache.exists()
+    raw_path.unlink()  # second call must not need the raw file
+    second = load_cached(raw_path, cache=cache)
+    assert len(first) == len(second) == 2
+    assert second.loc[0, "failure_type"] == "Loc"

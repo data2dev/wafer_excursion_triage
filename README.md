@@ -4,8 +4,8 @@ Triage wafer excursions from wafer bin maps: classify the defect pattern on each
 wafer (Center, Edge-Ring, Scratch, ...) and point toward likely process causes.
 
 Data: [WM-811K](https://www.kaggle.com/datasets/qingyi/wm811k-wafer-map),
-811,457 wafer maps from 46,393 lots, about 172k of them labeled with one of
-eight defect patterns or `none`.
+811,457 wafer maps from 46,293 lots; 172,950 are labeled with one of eight defect
+patterns or `none`. See `notebooks/01_eda.ipynb` for the exploratory analysis.
 
 ## Setup
 
@@ -17,12 +17,15 @@ pip install -e .
 
 ## Data
 
-Create a Kaggle API token (Kaggle → Settings → API → Generate New Token), then:
+The dataset is public and downloads without credentials. A Kaggle API token
+(`KAGGLE_API_TOKEN`) is optional.
 
 ```bash
-export KAGGLE_API_TOKEN=...
 python scripts/download_data.py --summary
 ```
+
+`LSWMD.pkl` is a Python 2 pickle; `wafer_triage.data.load` handles the legacy format.
+`data.load_cached()` writes a cleaned copy to `data/processed/` so later loads take seconds.
 
 The dataset is cached by `kagglehub` and linked into `data/raw/`. Nothing under
 `data/` is committed.
