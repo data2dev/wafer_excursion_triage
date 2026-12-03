@@ -48,7 +48,7 @@ jobs:
         run: pytest -q --cov --cov-report=term --cov-report=xml
       - name: Upload coverage report
         if: matrix.python-version == '3.12'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: coverage-xml
           path: coverage.xml
@@ -68,7 +68,7 @@ jobs:
         run: |
           pip install dist/*.whl
           python -c "import wafer_triage, wafer_triage.data; print(wafer_triage.__version__)"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dist
           path: dist/
