@@ -7,7 +7,7 @@ name = "wafer-triage"
 version = "0.1.0"
 description = "Wafer excursion triage on the WM-811K wafer map dataset"
 requires-python = ">=3.10"
-dependencies = ["numpy>=1.26", "pandas>=2.1", "kagglehub>=0.3"]
+dependencies = ["numpy>=1.26", "pandas>=2.1", "matplotlib>=3.8", "kagglehub>=0.3"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

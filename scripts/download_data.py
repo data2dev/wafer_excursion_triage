@@ -1,7 +1,7 @@
 """Download WM-811K and print a short summary.
 
 Usage:
-    export KAGGLE_API_TOKEN=...   # or set it as a GitHub Actions secret
+    export KAGGLE_API_TOKEN=...   # optional; the dataset is public
     python scripts/download_data.py [--dest data/raw] [--summary]
 """
 
@@ -21,8 +21,8 @@ def main() -> int:
     args = parser.parse_args()
 
     if not os.environ.get("KAGGLE_API_TOKEN"):
-        print("KAGGLE_API_TOKEN is not set.", file=sys.stderr)
-        return 1
+        # WM-811K is public and downloads anonymously; the token only helps with rate limits.
+        print("Note: KAGGLE_API_TOKEN is not set; downloading anonymously.", file=sys.stderr)
 
     path = data.download(args.dest)
     print(f"Dataset ready: {path}")
