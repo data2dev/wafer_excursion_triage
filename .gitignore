@@ -1,5 +1,6 @@
 # Data (never commit raw or processed datasets)
 data/
+models/
 *.pkl
 *.parquet
 *.npz

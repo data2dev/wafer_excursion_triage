@@ -34,6 +34,16 @@ In GitHub Actions, the same token is read from the `KAGGLE_API_TOKEN` repository
 secret. Run the **data-check** workflow manually (Actions → data-check → Run
 workflow) to confirm the download works.
 
+## Baseline model
+
+```bash
+python scripts/train_baseline.py      # ~7 min on 2 CPUs; features cached after first run
+```
+
+37 spatial features plus gradient boosting, evaluated on a **lot-grouped** split (no lot
+in more than one of train/val/test): **macro-F1 0.860** on 9 classes, and 0.93
+recall/precision for detecting any defect pattern. See [`reports/baseline.md`](reports/baseline.md).
+
 ## Development
 
 ```bash
@@ -59,8 +69,9 @@ To release: bump `__version__` in `src/wafer_triage/__init__.py` via a PR, merge
 ## Layout
 
 ```
-src/wafer_triage/   package code (data loading, later features and models)
-scripts/            command-line entry points
+src/wafer_triage/   package code: data loading, features, splits, plotting
+scripts/            command-line entry points (download, train)
+reports/            committed results: metrics, figures, write-ups
 notebooks/          exploration
 tests/              unit tests (run with `pytest`)
 ```
