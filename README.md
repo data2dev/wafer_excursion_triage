@@ -58,6 +58,18 @@ else significant), 10 lots are contained and triaged, and the chart returns to b
 after the tool is inhibited. Walkthrough and figures in
 [`reports/excursion/README.md`](reports/excursion/README.md).
 
+## Review routing and label audit
+
+```bash
+python scripts/review_and_audit.py   # ~1 min, after predict_oof.py
+```
+
+Wafers with ADC confidence below 0.95 go to manual review: 5.4% of wafers, catching 66%
+of ADC errors (macro-F1 0.85 → 0.94 after review). The audit found 3,158 exact duplicate
+maps linking the dataset's original Training and Test sets, 14 identical maps with
+conflicting labels, and 1,163 confident disagreements to review. See
+[`reports/review/README.md`](reports/review/README.md).
+
 ## Development
 
 ```bash

@@ -36,6 +36,7 @@ import pandas as pd  # noqa: E402
 
 from wafer_triage import commonality as cm  # noqa: E402
 from wafer_triage import data, spc, viz  # noqa: E402
+from wafer_triage.review import REVIEW_CONFIDENCE  # noqa: E402
 from wafer_triage.simulate import (  # noqa: E402
     LineConfig,
     apply_excursion,
@@ -46,7 +47,6 @@ from wafer_triage.simulate import (  # noqa: E402
 OOF = Path("data/processed/oof_predictions.parquet")
 OUT = Path("reports/excursion")
 LINE_TABLE = Path("data/processed/line_wafers.parquet")
-REVIEW_CONFIDENCE = 0.6
 CRITICAL = "#dc3c3d"
 
 
