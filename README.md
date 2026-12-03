@@ -70,6 +70,17 @@ maps linking the dataset's original Training and Test sets, 14 identical maps wi
 conflicting labels, and 1,163 confident disagreements to review. See
 [`reports/review/README.md`](reports/review/README.md).
 
+## Demo page
+
+`demo/index.html` is one self-contained page (about 235 KB, works offline) that walks
+through the excursion in OCAP order: detect and confirm with the real wafer maps, line
+health across all 8 patterns, tool commonality, containment lot by lot, review routing
+and label audit, and close-out. Open it in any browser.
+
+```bash
+python scripts/build_demo.py   # rebuild from demo/template.html after re-running the reports
+```
+
 ## Development
 
 ```bash
