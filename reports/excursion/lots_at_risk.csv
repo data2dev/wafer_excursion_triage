@@ -1,11 +1,11 @@
 lot,wafers,pattern_wafers,low_confidence_wafers,share,triage,disposition,injected_excursion_lot,injected_wafers
-L46-1350,21,11,1,0.524,systematic,HOLD: engineering review of every wafer; scrap or downgrade per review,True,11
-L46-1353,25,13,0,0.520,systematic,HOLD: engineering review of every wafer; scrap or downgrade per review,True,16
-L45-1331,23,3,0,0.130,isolated,"HOLD: review flagged wafers, release the rest",False,0
-L45-1332,23,2,1,0.087,isolated,"HOLD: review flagged wafers, release the rest",False,0
-L45-1341,25,2,1,0.080,isolated,"HOLD: review flagged wafers, release the rest",False,0
-L46-1351,25,0,1,0.000,clean,RELEASE after sample review (processed on suspect tool),False,0
-L46-1355,23,0,0,0.000,clean,RELEASE after sample review (processed on suspect tool),False,0
+L46-1350,21,11,2,0.524,systematic,HOLD: engineering review of every wafer; scrap or downgrade per review,True,11
+L46-1353,25,13,10,0.520,systematic,HOLD: engineering review of every wafer; scrap or downgrade per review,True,16
+L45-1331,23,3,3,0.130,isolated,"HOLD: review flagged wafers, release the rest",False,0
+L45-1332,23,2,9,0.087,isolated,"HOLD: review flagged wafers, release the rest",False,0
+L45-1341,25,2,6,0.080,isolated,"HOLD: review flagged wafers, release the rest",False,0
+L46-1351,25,0,2,0.000,clean,RELEASE after sample review (processed on suspect tool),False,0
+L46-1355,23,0,3,0.000,clean,RELEASE after sample review (processed on suspect tool),False,0
 L46-1376,23,0,0,0.000,clean,RELEASE after sample review (processed on suspect tool),False,0
 L46-1379,25,0,0,0.000,clean,RELEASE after sample review (processed on suspect tool),False,0
-L47-1381,25,0,0,0.000,clean,RELEASE after sample review (processed on suspect tool),False,0
+L47-1381,25,0,1,0.000,clean,RELEASE after sample review (processed on suspect tool),False,0

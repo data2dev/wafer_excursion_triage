@@ -93,9 +93,10 @@ Every lot processed on ETC03 between its PM (Oct 15 07:00) and the inhibit (Oct 
 Both lots that were actually hit are called systematic and held. ADC flagged 24 of the
 27 swapped-in Edge-Loc wafers. The 3 it missed were classified as `none` (2) and `Loc` (1),
 which is why the systematic call holds the **whole** lot rather than only the flagged
-wafers. The 3 "isolated" lots carry normal background Edge-Loc wafers (the baseline is
+wafers. All 3 misses had ADC confidence below 0.95, so they also went to manual review
+(see `reports/review/`). The 3 "isolated" lots carry normal background Edge-Loc wafers (the baseline is
 about 2%), so they need a look but aren't part of the excursion. Wafers with ADC
-confidence below 0.6 are counted per lot for manual review.
+confidence below 0.95 are counted per lot for manual review: 36 of the 238.
 
 ## 4. Close out
 

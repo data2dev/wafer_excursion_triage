@@ -78,7 +78,7 @@
     "injected_lots_in_window": 2,
     "injected_lots_held": 2,
     "injected_wafers_in_window": 27,
-    "low_confidence_wafers": 4
+    "low_confidence_wafers": 36
   },
   "close_out": {
     "days_after_fix": 13,
