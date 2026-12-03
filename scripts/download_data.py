@@ -1,0 +1,39 @@
+"""Download WM-811K and print a short summary.
+
+Usage:
+    export KAGGLE_API_TOKEN=...   # or set it as a GitHub Actions secret
+    python scripts/download_data.py [--dest data/raw] [--summary]
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import sys
+
+from wafer_triage import data
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dest", default="data/raw", help="where to link LSWMD.pkl")
+    parser.add_argument("--summary", action="store_true", help="load and summarize")
+    args = parser.parse_args()
+
+    if not os.environ.get("KAGGLE_API_TOKEN"):
+        print("KAGGLE_API_TOKEN is not set.", file=sys.stderr)
+        return 1
+
+    path = data.download(args.dest)
+    print(f"Dataset ready: {path}")
+
+    if args.summary:
+        df = data.load(path)
+        print(f"Wafers: {len(df):,}  |  labeled: {df['labeled'].sum():,}  |  lots: {df['lot'].nunique():,}")
+        print("\nFailure type counts (labeled only):")
+        print(df.loc[df["labeled"], "failure_type"].value_counts().to_string())
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

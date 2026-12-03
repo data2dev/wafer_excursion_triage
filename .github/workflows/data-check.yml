@@ -1,0 +1,23 @@
+name: data-check
+
+# Manual run: downloads WM-811K with the KAGGLE_API_TOKEN secret and prints a summary.
+on:
+  workflow_dispatch:
+
+jobs:
+  download-and-summarize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: pip install -e . pytest
+      - name: Unit tests
+        run: pytest -q
+      - name: Download and summarize WM-811K
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: python scripts/download_data.py --summary
