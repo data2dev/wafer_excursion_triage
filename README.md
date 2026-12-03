@@ -31,6 +31,28 @@ In GitHub Actions, the same token is read from the `KAGGLE_API_TOKEN` repository
 secret. Run the **data-check** workflow manually (Actions → data-check → Run
 workflow) to confirm the download works.
 
+## Development
+
+```bash
+pip install -e ".[dev]"
+pre-commit install          # ruff lint/format + safety hooks on every commit
+ruff check . && ruff format --check .
+pytest --cov
+```
+
+## CI/CD
+
+| Workflow | Trigger | What it does |
+|---|---|---|
+| `CI` | every PR, push to `main` | ruff lint + format check → pytest on Python 3.10–3.13 with coverage → build and smoke-test the wheel |
+| `data-check` | manual | downloads WM-811K with the `KAGGLE_API_TOKEN` secret and prints a summary |
+| `Release` | push a `vX.Y.Z` tag | runs tests, checks the tag matches `__version__`, builds, publishes a GitHub release with the wheel |
+
+Dependabot opens weekly PRs for pip and GitHub Actions updates.
+
+To release: bump `__version__` in `src/wafer_triage/__init__.py` via a PR, merge, then
+`git tag v0.2.0 && git push origin v0.2.0`.
+
 ## Layout
 
 ```
