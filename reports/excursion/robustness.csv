@@ -1,0 +1,9 @@
+seed,signal_day,pre_excursion_false_alarms,detection_lag_days,top_tool,top_p_adjusted,runner_up_p_adjusted,correct
+0,45,0,1,ETC03,1.58e-07,0.117,True
+1,44,0,0,ETC03,0.0117,0.12,True
+2,45,0,1,ETC03,7.48e-05,1,True
+3,45,0,1,ETC03,4.96e-08,1,True
+4,48,0,4,ETC03,3.5e-10,0.000142,True
+5,44,0,0,DEP01,1.66e-09,0.0342,False
+6,45,0,1,ETC03,1.89e-09,0.097,True
+7,47,0,3,ETC03,9.49e-19,6.67e-05,True

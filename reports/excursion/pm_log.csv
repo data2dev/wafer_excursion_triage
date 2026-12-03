@@ -1,0 +1,8 @@
+step,tool,time,note
+ETCH,ETC02,2026-10-02 07:24:00,routine PM
+DEP,DEP01,2026-10-04 08:17:00,routine PM
+ETCH,ETC01,2026-10-09 06:30:00,routine PM
+ETCH,ETC01,2026-10-10 05:32:00,routine PM
+CMP,CMP03,2026-10-11 07:09:00,routine PM
+ETCH,ETC03,2026-10-15 07:00:00,routine PM (chuck / clamp ring replaced)
+ETCH,ETC04,2026-10-25 05:25:00,routine PM

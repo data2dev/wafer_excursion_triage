@@ -44,6 +44,20 @@ python scripts/train_baseline.py      # ~7 min on 2 CPUs; features cached after 
 in more than one of train/val/test): **macro-F1 0.860** on 9 classes, and 0.93
 recall/precision for detecting any defect pattern. See [`reports/baseline.md`](reports/baseline.md).
 
+## Excursion scenario: SPC → OCAP → commonality → containment
+
+```bash
+python scripts/predict_oof.py     # out-of-fold ADC predictions (~6 min)
+python scripts/run_excursion.py   # simulated line + the full response (~1 min)
+```
+
+Real WM-811K wafers and real model classifications on a simulated 60-day line (DEP →
+ETCH → CMP). A faulty PM on one etch tool causes an Edge-Loc excursion. The Edge-Loc
+p-chart signals the next day, commonality points to the tool (adjusted p 1.6e-7, nothing
+else significant), 10 lots are contained and triaged, and the chart returns to baseline
+after the tool is inhibited. Walkthrough and figures in
+[`reports/excursion/README.md`](reports/excursion/README.md).
+
 ## Development
 
 ```bash
@@ -69,8 +83,8 @@ To release: bump `__version__` in `src/wafer_triage/__init__.py` via a PR, merge
 ## Layout
 
 ```
-src/wafer_triage/   package code: data loading, features, splits, plotting
-scripts/            command-line entry points (download, train)
+src/wafer_triage/   package code: data, features, splits, SPC, line simulation, commonality, plotting
+scripts/            command-line entry points (download, train, predict, excursion)
 reports/            committed results: metrics, figures, write-ups
 notebooks/          exploration
 tests/              unit tests (run with `pytest`)

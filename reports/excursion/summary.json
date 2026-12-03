@@ -1,0 +1,116 @@
+{
+  "pattern": "Edge-Loc",
+  "line": {
+    "days": 60,
+    "lots": 1800,
+    "wafers": 42649,
+    "route": {
+      "DEP": [
+        "DEP01",
+        "DEP02",
+        "DEP03"
+      ],
+      "ETCH": [
+        "ETC01",
+        "ETC02",
+        "ETC03",
+        "ETC04"
+      ],
+      "CMP": [
+        "CMP01",
+        "CMP02",
+        "CMP03"
+      ]
+    },
+    "phase1_days": 30
+  },
+  "baseline_rate": 0.021003882677644196,
+  "laney_sigma_z": 1.0,
+  "faulty_pm": "2026-10-15 07:00:00",
+  "first_signal": {
+    "day": 45,
+    "date": "2026-10-16",
+    "rate": 0.055865921787709494,
+    "ucl": 0.037080882988081584,
+    "rules": [
+      "1 point beyond 3 sigma"
+    ],
+    "days_after_pm": 1
+  },
+  "commonality_top": {
+    "step": "ETCH",
+    "tool": "ETC03",
+    "wafers_window": 395,
+    "pattern_wafers_window": 35,
+    "rate_window": 0.08860759493670886,
+    "rate_other_tools": 0.02326934264107039,
+    "rate_reference": 0.024450341167551175,
+    "lift_vs_other_tools": 3.8079113924050634,
+    "p_value": 1.577303071857294e-08,
+    "step_chi2_p": 2.5370173121797498e-09,
+    "p_adjusted": 1.5773030718572942e-07
+  },
+  "next_best": {
+    "step": "DEP",
+    "tool": "DEP03",
+    "wafers_window": 458,
+    "pattern_wafers_window": 25,
+    "rate_window": 0.05458515283842795,
+    "rate_other_tools": 0.030193236714975844,
+    "rate_reference": 0.02110011641443539,
+    "lift_vs_other_tools": 1.8078602620087338,
+    "p_value": 0.011743408519136059,
+    "step_chi2_p": 0.006157765786157862,
+    "p_adjusted": 0.11743408519136059
+  },
+  "tool_inhibited": "2026-10-17 08:00:00",
+  "containment": {
+    "since": "2026-10-15 07:00:00",
+    "until": "2026-10-17 08:00:00",
+    "lots_at_risk": 10,
+    "wafers_at_risk": 238,
+    "triage_counts": {
+      "clean": 5,
+      "isolated": 3,
+      "systematic": 2
+    },
+    "lots_held": 5,
+    "injected_lots_in_window": 2,
+    "injected_lots_held": 2,
+    "injected_wafers_in_window": 27,
+    "low_confidence_wafers": 4
+  },
+  "close_out": {
+    "days_after_fix": 13,
+    "ooc_points_after_fix": 0,
+    "mean_rate_after_fix": 0.02132472193586521
+  },
+  "chart_methods": {
+    "Center": "exact binomial, rule 1",
+    "Donut": "exact binomial, rule 1",
+    "Edge-Loc": "p-chart, Western Electric rules 1-4",
+    "Edge-Ring": "exact binomial, rule 1",
+    "Loc": "Laney p', Western Electric rules 1-4",
+    "Near-full": "exact binomial, rule 1",
+    "Random": "exact binomial, rule 1",
+    "Scratch": "exact binomial, rule 1"
+  },
+  "other_ooc_events": [
+    {
+      "pattern": "Donut",
+      "day": 46,
+      "date": "2026-10-17",
+      "rate": 0.012949640287769784,
+      "ucl": 0.0057553956834532375,
+      "lots_with_pattern": 1,
+      "top_lot": "L47-1393",
+      "top_lot_pattern_wafers": 9,
+      "call": "isolated (single lot)"
+    }
+  ],
+  "robustness": {
+    "seeds": 8,
+    "correct_tool_no_prior_false_alarm": 7,
+    "median_detection_lag_days": 1.0
+  }
+}
