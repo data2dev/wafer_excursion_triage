@@ -29,7 +29,9 @@ def main() -> int:
 
     if args.summary:
         df = data.load(path)
-        print(f"Wafers: {len(df):,}  |  labeled: {df['labeled'].sum():,}  |  lots: {df['lot'].nunique():,}")
+        n_labeled = int(df["labeled"].sum())
+        n_lots = df["lot"].nunique()
+        print(f"Wafers: {len(df):,}  |  labeled: {n_labeled:,}  |  lots: {n_lots:,}")
         print("\nFailure type counts (labeled only):")
         print(df.loc[df["labeled"], "failure_type"].value_counts().to_string())
     return 0
