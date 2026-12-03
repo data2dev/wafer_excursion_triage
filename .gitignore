@@ -1,0 +1,25 @@
+# Data (never commit raw or processed datasets)
+data/
+*.pkl
+*.parquet
+*.npz
+
+# Secrets
+.env
+.env.*
+kaggle.json
+access_token
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
