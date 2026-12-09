@@ -29,6 +29,14 @@ p{margin:.4em 0 0;max-width:70ch}
 .wrap{max-width:1240px;margin:0 auto}
 .tab{display:inline-block;background:var(--red);color:#fff;font-weight:600;font-size:14px;padding:4px 10px;margin-bottom:18px}
 .lede{color:var(--mut);font-size:17px;margin-top:12px}
+.byline{color:var(--mut);font-size:15px;margin-top:14px}
+.byline a,.guide a,footer a,.note a{color:var(--slate)}
+.summary{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px 40px;background:var(--panel);padding:20px 22px;margin-top:22px}
+.summary p{font-size:16px}
+.summary ul,.summary ol{font-size:16px}
+.guide{padding-left:1.3em;margin:.4em 0 0}
+.guide li{margin:.35em 0}
+@media(max-width:760px){.summary{grid-template-columns:minmax(0,1fr)}}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:0;margin:26px 0 8px;border-top:2px solid var(--ink)}
 .kpi{padding:12px 16px 12px 0;border-bottom:1px solid var(--rule)}
 .kpi b{display:block;font:600 clamp(24px,2.6vw,32px)/1.1 Inter,sans-serif;letter-spacing:-.02em;white-space:nowrap}
@@ -117,8 +125,26 @@ footer{color:var(--mut);font-size:14px}
 <body>
 <header class="band"><div class="wrap">
   <div class="tab">Defect review</div>
-  <h1 id="title">Edge-Loc excursion traced to etch tool ETC03, one day after its PM</h1>
-  <p class="lede">Wafer maps and every ADC classification are real (WM-811K, classified out-of-fold, so no wafer is scored by a model that saw its lot). Dates, the process route, tools and the PM log are simulated, so the workflow can be tested on an excursion whose root cause is known.</p>
+  <h1 id="title">Edge-Loc excursion traced to etch tool ETC03, one day after its maintenance</h1>
+  <p class="byline">Amit Arefin · December 2026 · <a href="https://github.com/data2dev/wafer_excursion_triage">Code on GitHub</a></p>
+  <div class="summary">
+    <div>
+      <h3>What this is</h3>
+      <p>A worked example of a workflow a defect engineer could use to respond to an excursion, from the first out-of-control signal to close-out. It runs on 811,457 <b>real</b> wafer maps from the public WM-811K dataset, and on a defect classifier I trained on them. The factory around those wafers (dates, process tools, maintenance log) is <b>simulated</b>, with one planted fault, so the method can be checked against a known answer.</p>
+      <h3 style="margin-top:18px">In one minute</h3>
+      <ul id="oneminute"></ul>
+    </div>
+    <div>
+      <h3>How to read this page</h3>
+      <ol class="guide">
+        <li><a href="#maps">The data</a>: what a wafer map is, and what the file stores</li>
+        <li><a href="#model">The model</a>: how the classifier reads a map and makes a call</li>
+        <li><a href="#edgeloc">Edge-Loc</a>: the defect pattern in this case</li>
+        <li><a href="#detect">Detect</a> to <a href="#closeout">Close out</a>: the six steps of the response, in order</li>
+      </ol>
+      <p class="note">Charts respond to hover. Click a day on the main chart, or a lot in the containment table, to see the real wafers behind it.</p>
+    </div>
+  </div>
   <div class="kpis" id="kpis"></div>
 </div></header>
 <nav aria-label="Sections"><div class="wrap">
@@ -343,12 +369,20 @@ const hideTip = () => { tip.style.display = 'none'; };
 
 /* header figures */
 $('#kpis').innerHTML = [
-  ['alert', day(sig), `Edge-Loc out of control, ${S.first_signal.days_after_pm} day after the ETC03 PM`],
+  ['alert', day(sig), `Edge-Loc out of control, ${S.first_signal.days_after_pm} day after ETC03 maintenance`],
   ['', pct(S.first_signal.rate), `of wafers that day vs. ${pct(S.baseline_rate)} baseline`],
   ['alert', top.tool, `${pct(top.rate_window)} Edge-Loc vs. ${pct(D.commonality.filter(r => r.step === top.step && r.tool !== top.tool).reduce((a, r) => a + r.pattern_wafers_window, 0) / D.commonality.filter(r => r.step === top.step && r.tool !== top.tool).reduce((a, r) => a + r.wafers_window, 0))} on other ETCH tools`],
   ['', `${C.lots_at_risk} lots`, `${C.wafers_at_risk} wafers contained, ${C.triage_counts.systematic} held as systematic`],
   ['', `${S.close_out.days_after_fix} days`, 'back in control after the inhibit'],
 ].map(([c, b, s]) => `<div class="kpi ${c}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+
+$('#oneminute').innerHTML = [
+  `<b>Detect:</b> the Edge-Loc control chart went out of control on ${day(sig)}, ${S.first_signal.days_after_pm} day after a maintenance job on etch tool ${top.tool}.`,
+  `<b>Find the cause:</b> of 10 tools, only ${top.tool} stood out (${pct(top.rate_window)} Edge-Loc vs. about 2% elsewhere), starting right after that maintenance.`,
+  `<b>Contain:</b> the ${C.lots_at_risk} lots it touched were triaged; ${C.triage_counts.systematic} were held whole, and the tool was stopped the next morning.`,
+  `<b>Keep the classifier honest:</b> wafers it is less than 95% sure about go to a person; that caught all 3 excursion wafers it missed.`,
+  `<b>Close out:</b> the chart returned to normal and stayed there for ${S.close_out.days_after_fix} days.`,
+].map(t => `<li>${t}</li>`).join('');
 
 /* control chart */
 function pchart(svg, ch, o = {}) {
