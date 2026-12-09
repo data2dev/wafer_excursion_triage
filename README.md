@@ -1,5 +1,7 @@
 # wafer_excursion_triage
 
+**Live demo:** https://data2dev.github.io/wafer_excursion_triage/
+
 Triage wafer excursions from wafer bin maps: classify the defect pattern on each
 wafer (Center, Edge-Ring, Scratch, ...) and point toward likely process causes.
 
