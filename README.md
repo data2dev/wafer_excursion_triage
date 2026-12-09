@@ -1,5 +1,7 @@
 # wafer_excursion_triage
 
+**Live demo:** https://data2dev.github.io/wafer_excursion_triage/
+
 Triage wafer excursions from wafer bin maps: classify the defect pattern on each
 wafer (Center, Edge-Ring, Scratch, ...) and point toward likely process causes.
 
@@ -69,6 +71,18 @@ of ADC errors (macro-F1 0.85 → 0.94 after review). The audit found 3,158 exact
 maps linking the dataset's original Training and Test sets, 14 identical maps with
 conflicting labels, and 1,163 confident disagreements to review. See
 [`reports/review/README.md`](reports/review/README.md).
+
+## Demo page
+
+`demo/index.html` is one self-contained page (about 235 KB, works offline) that walks
+through the data, the model and the Edge-Loc pattern, then the excursion in OCAP order:
+detect and confirm with the real wafer maps, line
+health across all 8 patterns, tool commonality, containment lot by lot, review routing
+and label audit, and close-out. Open it in any browser.
+
+```bash
+python scripts/build_demo.py   # rebuild from demo/template.html after re-running the reports
+```
 
 ## Development
 
