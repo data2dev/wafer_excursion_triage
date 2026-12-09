@@ -93,6 +93,23 @@ li{margin:.3em 0;max-width:72ch}
 .legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px}
 .sw{display:inline-block;width:11px;height:11px;vertical-align:-1px;margin-right:5px}
 footer{color:var(--mut);font-size:14px}
+.teaser{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;margin-top:22px}
+.teaser .wf{font-size:14px}
+.raw{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px;align-items:start;margin-top:26px}
+.nums{font:14px/1.35 ui-monospace,Menlo,Consolas,monospace;background:var(--panel);padding:12px 14px;overflow-x:auto;white-space:pre}
+.nums b{color:var(--red)}
+.nums i{font-style:normal;color:var(--mut)}
+.reads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:22px}
+.reads figure{margin:0}
+.reads canvas{width:100%;aspect-ratio:1;display:block}
+.reads figcaption{font-size:14px;margin-top:8px}
+.reads figcaption b{display:block;font-size:15px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;align-items:stretch}
+.flow div{flex:1 1 9.5em;background:var(--panel);padding:12px 12px;font-size:14px;position:relative}
+.flow b{display:block;font-size:20px;line-height:1.15;margin-bottom:2px}
+.flow div:not(:last-child)::after{content:"→";position:absolute;right:-9px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:16px;background:var(--bg);line-height:1}
+.prob{display:grid;grid-template-columns:6.5em minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:14px;margin-top:6px}
+@media(max-width:700px){.teaser{grid-template-columns:repeat(3,minmax(0,1fr))}.reads{grid-template-columns:repeat(2,minmax(0,1fr))}.raw{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.gal{grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}.strip{grid-template-columns:repeat(auto-fill,minmax(64px,1fr))}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mut);text-align:left}.row{grid-template-columns:4.6em minmax(0,1fr)}.row .val{grid-column:2;text-align:left}}
 @media(prefers-reduced-motion:no-preference){.wf canvas{transition:transform .15s}.wf:hover canvas{transform:scale(1.06)}}
 </style>
@@ -104,9 +121,58 @@ footer{color:var(--mut);font-size:14px}
   <p class="lede">Wafer maps and every ADC classification are real (WM-811K, classified out-of-fold, so no wafer is scored by a model that saw its lot). Dates, the process route, tools and the PM log are simulated, so the workflow can be tested on an excursion whose root cause is known.</p>
   <div class="kpis" id="kpis"></div>
 </div></header>
-<nav aria-label="OCAP steps"><div class="wrap">
-  <a href="#detect">1 Detect</a><a href="#health">2 Line health</a><a href="#commonality">3 Commonality</a><a href="#contain">4 Contain</a><a href="#review">5 Review and audit</a><a href="#closeout">6 Close out</a>
+<nav aria-label="Sections"><div class="wrap">
+  <a href="#maps">The data</a><a href="#model">The model</a><a href="#edgeloc">Edge-Loc</a><a href="#detect">1 Detect</a><a href="#health">2 Line health</a><a href="#commonality">3 Commonality</a><a href="#contain">4 Contain</a><a href="#review">5 Review and audit</a><a href="#closeout">6 Close out</a>
 </div></nav>
+
+<section class="band" id="maps"><div class="wrap">
+  <div class="step">The data</div>
+  <h2>Each wafer is a grid of pass/fail dies, and the shape of the failures points to the cause</h2>
+  <p>WM-811K holds 811,457 real wafer maps from electrical test. There are no photos: each square below is one die, gray if it passed and blue if it failed. A few random failures are normal; a shape means something specific went wrong.</p>
+  <div class="teaser" id="teaser"></div>
+  <div class="raw">
+    <div>
+      <div class="fig" style="min-height:0"><canvas id="rawmap" data-id="" style="width:100%;aspect-ratio:1;display:block"></canvas></div>
+      <p class="note" id="raw-cap"></p>
+    </div>
+    <div>
+      <h3>What the file actually stores</h3>
+      <p class="note" id="raw-p"></p>
+      <div class="nums" id="nums"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="model"><div class="wrap">
+  <div class="step">The model</div>
+  <h2>The classifier turns each map into 37 numbers, then calls the pattern</h2>
+  <p>Instead of looking at pixels, it measures where the failures are: in rings from center to edge, in sectors around the edge, and in the biggest clump. That works for any map size and lets an engineer see why it made each call. Same wafer as above:</p>
+  <div class="reads" id="reads"></div>
+  <div class="grid2">
+    <div>
+      <h3>A few of the 37 numbers: this wafer vs. a typical clean wafer</h3>
+      <div class="scroll"><table id="feats"><thead><tr><th>Measure</th><th class="n">This wafer</th><th class="n">Clean wafer</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div>
+      <h3>The call</h3>
+      <p class="note" id="call-p"></p>
+      <div id="probs"></div>
+    </div>
+  </div>
+  <h3 style="margin-top:30px">The workflow</h3>
+  <div class="flow" id="flow"></div>
+  <p class="note" id="flow-p"></p>
+</div></section>
+
+<section class="band" id="edgeloc"><div class="wrap">
+  <div class="step">The pattern in this case</div>
+  <h2>Edge-Loc: failures crowded into one part of the wafer edge</h2>
+  <p>Ten real Edge-Loc wafers, all classified correctly. The arc sits in a different place on each wafer, which is why the model's edge measures ignore position around the edge. A tilted chuck, an off-center clamp ring or uneven edge exposure are typical causes.</p>
+  <div class="gal" id="egal" style="grid-template-columns:repeat(auto-fill,minmax(96px,1fr))"></div>
+  <h3 style="margin-top:24px">Not Edge-Loc</h3>
+  <p class="note">Edge-Ring runs all the way around the edge; Loc is a clump away from the edge.</p>
+  <div class="gal" id="notel" style="grid-template-columns:repeat(auto-fill,minmax(96px,120px))"></div>
+</div></section>
 
 <section class="band" id="detect"><div class="wrap">
   <div class="step">Step 1 · Detect and confirm</div>
@@ -267,7 +333,7 @@ function paint(cv) {
     g.fillRect(ox + j * s, oy + i * s, Math.ceil(s), Math.ceil(s));
   }
 }
-const paintIn = el => el.querySelectorAll('canvas[data-id]').forEach(paint);
+const paintIn = el => el.querySelectorAll('canvas[data-id]:not([data-mode])').forEach(paint);
 const tile = (id, cap, hit, extra = '') => `<figure class="wf${hit ? ' hit' : ''}"><canvas data-id="${id}" aria-hidden="true"></canvas><figcaption>${cap}${extra}</figcaption></figure>`;
 
 /* tooltip */
@@ -316,6 +382,65 @@ function pchart(svg, ch, o = {}) {
   if (o.onPick) svg.onclick = e => { const i = e.target.dataset?.i; if (i != null) o.onPick(+i); };
   draw(); return draw;
 }
+
+
+/* intro: data, model, Edge-Loc */
+const I = D.intro, WF = I.workflow;
+const hint = { 'Center': 'Blob in the middle: spin, deposition or CMP uniformity', 'Edge-Loc': 'One part of the edge: clamp, chuck or alignment', 'Edge-Ring': 'All around the edge: edge exposure or bevel', 'Scratch': 'Thin line: something dragged across it', 'none': 'Scattered: normal background loss' };
+$('#teaser').innerHTML = I.teaser.map(([id, c]) => tile(id, `<b>${esc(c)}</b><br>${esc(hint[c] || '')}`, false)).join('');
+const rawCv = $('#rawmap'); rawCv.dataset.id = I.example;
+$('#raw-cap').textContent = `Wafer ${I.example_lot} slot ${I.example_slot}: ${I.example_dies.toLocaleString()} dies, ${I.example_fail} failed. The red box marks the numbers listed next to it.`;
+$('#raw-p').textContent = `Each wafer is a ${I.shape[0]} by ${I.shape[1]} grid of numbers: 0 means no die (outside the wafer), 1 a die that passed, 2 a die that failed. This is the ${I.crop.rows.length} by ${I.crop.rows[0].length} corner inside the red box, where the Edge-Loc arc is.`;
+$('#nums').innerHTML = I.crop.rows.map(row => [...row].map(ch => ch === '2' ? '<b>2</b>' : ch === '0' ? '<i>0</i>' : '1').join(' ')).join('\n');
+const geom = id => { const [r, c, a] = cells(id); let r0 = 1e9, r1 = -1, c0 = 1e9, c1 = -1; for (let i = 0; i < r; i++) for (let j = 0; j < c; j++) if (a[i * c + j]) { r0 = Math.min(r0, i); r1 = Math.max(r1, i); c0 = Math.min(c0, j); c1 = Math.max(c1, j); } return { r, c, a, cy: (r0 + r1) / 2, cx: (c0 + c1) / 2, ry: Math.max((r1 - r0) / 2, .5), rx: Math.max((c1 - c0) / 2, .5) }; };
+const unpackMask = (b, n) => { const bin = atob(b), out = new Uint8Array(n); for (let i = 0; i < n; i++) out[i] = (bin.charCodeAt(i >> 2) >> ((i & 3) * 2)) & 3; return out; };
+const cmask = unpackMask(I.cluster_mask, I.shape[0] * I.shape[1]);
+function overlay(cv) {
+  const mode = cv.dataset.mode; const g0 = geom(I.example);
+  const px = Math.max(48, Math.round(cv.clientWidth || 200)), dpr = window.devicePixelRatio || 1, W = Math.round(px * dpr);
+  cv.width = W; cv.height = W; const g = cv.getContext('2d');
+  const s = W / Math.max(g0.r, g0.c), ox = (W - g0.c * s) / 2, oy = (W - g0.r * s) / 2;
+  const sector = (i, j) => { const dy = (i - g0.cy) / g0.ry, dx = (j - g0.cx) / g0.rx; return [Math.hypot(dx, dy), Math.floor((Math.atan2(dy, dx) + Math.PI) / (2 * Math.PI) * 8) % 8]; };
+  const mx = Math.max(...I.outer);
+  for (let i = 0; i < g0.r; i++) for (let j = 0; j < g0.c; j++) {
+    const v = g0.a[i * g0.c + j]; if (!v) continue;
+    let col = v === 2 ? COL.fail : COL.pass, alpha = 1;
+    if (mode === 'cluster') { if (cmask[i * g0.c + j]) col = COL.red; else alpha = 0.35; }
+    g.globalAlpha = alpha; g.fillStyle = col; g.fillRect(ox + j * s, oy + i * s, Math.ceil(s), Math.ceil(s));
+    if (mode === 'sectors') { const [rr, k] = sector(i, j); if (rr >= I.outer_r) { g.globalAlpha = 0.12 + 0.5 * I.outer[k] / mx; g.fillStyle = COL.red; g.fillRect(ox + j * s, oy + i * s, Math.ceil(s), Math.ceil(s)); } }
+  }
+  g.globalAlpha = 1;
+  const cxp = ox + (g0.cx + .5) * s, cyp = oy + (g0.cy + .5) * s;
+  if (mode === 'rings') { g.strokeStyle = COL.ink; g.lineWidth = 1.5 * dpr; [.2, .4, .6, .8, 1].forEach(f => { g.beginPath(); g.ellipse(cxp, cyp, f * (g0.rx + .5) * s, f * (g0.ry + .5) * s, 0, 0, 2 * Math.PI); g.stroke(); }); }
+  if (mode === 'sectors') { g.strokeStyle = COL.ink; g.lineWidth = 1.2 * dpr; for (let k = 0; k < 8; k++) { const t = -Math.PI + k * Math.PI / 4; g.beginPath(); g.moveTo(cxp + Math.cos(t) * I.outer_r * (g0.rx + .5) * s, cyp + Math.sin(t) * I.outer_r * (g0.ry + .5) * s); g.lineTo(cxp + Math.cos(t) * (g0.rx + .5) * s, cyp + Math.sin(t) * (g0.ry + .5) * s); g.stroke(); } g.beginPath(); g.ellipse(cxp, cyp, I.outer_r * (g0.rx + .5) * s, I.outer_r * (g0.ry + .5) * s, 0, 0, 2 * Math.PI); g.stroke(); }
+  if (mode === 'crop') { g.strokeStyle = COL.red; g.lineWidth = 2.5 * dpr; g.strokeRect(ox + I.crop.c0 * s, oy + I.crop.r0 * s, I.crop.rows[0].length * s, I.crop.rows.length * s); }
+}
+rawCv.dataset.mode = 'crop';
+const outerTop = [...I.outer].sort((a, b) => b - a);
+$('#reads').innerHTML = [
+  ['map', '1 The map', `${pct(I.example_fail / I.example_dies)} of dies failed. Is that a pattern or noise?`],
+  ['rings', '2 Rings, center to edge', `Failure rate per ring, center to edge: ${I.radial.map(v => pct(v, 0)).join(', ')}. The outer ring is ${(I.radial[4] / I.radial_clean[4]).toFixed(1)}× a clean wafer's.`],
+  ['sectors', '3 Sectors around the edge', `Failure rate in the 8 edge sectors ranges from ${pct(outerTop[7], 0)} to ${pct(outerTop[0], 0)}. Darker red means more failures: lopsided, so not a full ring.`],
+  ['cluster', '4 Biggest clump', `${I.cluster_dies} failing dies form one clump (red), sitting ${I.cluster_radius} of the way from center to edge.`],
+].map(([mode, t, c]) => `<figure><canvas data-mode="${mode}" aria-hidden="true"></canvas><figcaption><b>${esc(t)}</b>${esc(c)}</figcaption></figure>`).join('');
+const paintReads = () => { document.querySelectorAll('canvas[data-mode]').forEach(cv => cv.dataset.mode === 'map' ? (cv.dataset.id = I.example, paint(cv)) : overlay(cv)); };
+$('#feats tbody').innerHTML = I.features.map(f => `<tr><td>${esc(f.name)}</td><td class="n"><b>${f.this.toFixed(2)}</b></td><td class="n">${f.clean.toFixed(2)}</td></tr>`).join('');
+$('#call-p').textContent = `The label in the dataset is ${I.label}. The model never saw this wafer's lot during training, and it agrees:`;
+$('#probs').innerHTML = I.top3.map(([c, v], k) => `<div class="prob"><span${k ? '' : ' style="font-weight:600"'}>${esc(c)}</span><div class="track"><div class="bar" style="width:${Math.max(v * 100, .5)}%;${k ? '' : 'background:var(--red)'}"></div></div><span class="val">${(v * 100).toFixed(v > .999 ? 2 : 1)}%</span></div>`).join('') + `<p class="note" style="margin-top:10px">Below 95% confidence, a wafer goes to a person instead of being auto-called.</p>`;
+const PS = WF.partitions;
+$('#flow').innerHTML = [
+  [WF.total.toLocaleString(), 'wafer maps in WM-811K'],
+  [WF.labeled.toLocaleString(), 'labeled with a pattern (9 classes incl. none)'],
+  ['Split by lot', `${PS.train.toLocaleString()} train / ${PS.val.toLocaleString()} tune / ${PS.test.toLocaleString()} test; no lot in two sets`],
+  [`${WF.n_features} numbers`, 'measured from each map (rings, sectors, clumps)'],
+  ['Boosted trees', `${WF.params.max_iter} trees, rare classes weighted up`],
+  ['Call + confidence', '95% or more: automatic. Below: to a person'],
+].map(([b, t]) => `<div><b>${esc(b)}</b>${esc(t)}</div>`).join('');
+$('#flow-p').textContent = `Tested on lots the model never saw: ${pct(WF.test.accuracy)} accuracy, macro-F1 ${WF.test.macro_f1.toFixed(2)} (the average over all 9 classes, so rare patterns count). Weakest class: Scratch, F1 ${WF.scratch_f1.toFixed(2)}, because thin lines are easy to miss.`;
+$('#egal').innerHTML = I.edge_gallery.map(id => tile(id, '', false)).join('');
+$('#notel').innerHTML = I.not_edge_loc.map(([id, c]) => tile(id, `<b>${esc(c)}</b>`, false)).join('');
+paintIn($('#maps')); paintIn($('#edgeloc')); paintReads();
+new ResizeObserver(paintReads).observe($('#reads'));
 
 /* step 1: hero + gallery */
 const heroSvg = $('#hero svg');
@@ -432,10 +557,10 @@ const RB = S.robustness;
 $('#rob-p').textContent = `The same scenario re-run with ${RB.seeds} random seeds: the chart and commonality named the right tool, with no earlier false alarm, in ${RB.correct_tool_no_prior_false_alarm} of ${RB.seeds} runs, with a median detection time of ${RB.median_detection_lag_days} day. In the miss, the chart fired on the PM day itself and another tool happened to line up with the few hit lots, which is why the tool timeline and PM log are checked alongside the p-value.`;
 
 /* theme changes: re-resolve canvas colours */
-const repaint = () => { resolve(); paintIn(document.body); };
+const repaint = () => { resolve(); paintIn(document.body); paintReads(); };
 new MutationObserver(repaint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', repaint);
-const roC = new ResizeObserver(() => paintIn(document.body)); roC.observe(document.body);
+const roC = new ResizeObserver(() => { paintIn(document.body); paintReads(); }); roC.observe(document.body);
 }
 </script>
 </body>

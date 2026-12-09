@@ -73,7 +73,8 @@ conflicting labels, and 1,163 confident disagreements to review. See
 ## Demo page
 
 `demo/index.html` is one self-contained page (about 235 KB, works offline) that walks
-through the excursion in OCAP order: detect and confirm with the real wafer maps, line
+through the data, the model and the Edge-Loc pattern, then the excursion in OCAP order:
+detect and confirm with the real wafer maps, line
 health across all 8 patterns, tool commonality, containment lot by lot, review routing
 and label audit, and close-out. Open it in any browser.
 

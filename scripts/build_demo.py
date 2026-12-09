@@ -18,7 +18,7 @@ import numpy as np
 import pandas as pd
 
 from wafer_triage import commonality as cm
-from wafer_triage import data, review, spc
+from wafer_triage import data, features, review, spc
 from wafer_triage.simulate import LineConfig
 
 LINE = Path("data/processed/line_wafers.parquet")
@@ -30,6 +30,85 @@ OUT = Path("demo/index.html")
 GALLERY_DAYS = range(40, 51)
 AUDIT_PER_PAIR = 6
 AUDIT_PAIRS = [("Scratch", "none"), ("Edge-Ring", "Edge-Loc"), ("Loc", "Edge-Loc")]
+# intro section: hand-picked, clear examples (each correctly classified at > 99% confidence)
+EXAMPLE = 399380  # Edge-Loc arc at the upper left
+TEASER = [
+    (394481, "Center"),
+    (399380, "Edge-Loc"),
+    (385168, "Edge-Ring"),
+    (693567, "Scratch"),
+    (689410, "none"),
+]
+NOT_EDGE_LOC = [268721, 385240, 221172, 764302, 320787, 768274]
+FEATURE_TEXT = [
+    ("fail_ratio", "Share of dies that fail"),
+    ("edge_contrast", "Edge failure rate minus interior rate"),
+    ("outer_cv", "How uneven failures are around the edge (0 = even ring)"),
+    ("cl_area", "Size of the biggest failure cluster (share of dies)"),
+    ("cluster_index", "How clumped the failures are (0 = scattered)"),
+]
+
+
+def intro_payload(df, lab, oof, y, X):
+    """Data for the 'data', 'model' and 'Edge-Loc' sections."""
+    from scipy import ndimage
+    from skimage import measure
+
+    m = np.asarray(df.at[EXAMPLE, "wafer_map"])
+    die, fail = m > 0, m == 2
+    rr, theta = features._polar(die)
+    outer = features._sector_densities(fail, die, theta, rr >= features.OUTER_R)
+    smooth = ndimage.median_filter(fail.astype(np.uint8), size=3) & die
+    labels = measure.label(smooth, connectivity=2)
+    regions = sorted(measure.regionprops(labels), key=lambda q: q.area, reverse=True)
+    mask = (labels == regions[0].label).astype(np.uint8)
+    cy, cx = (int(round(v)) for v in regions[0].centroid)
+    h, wd = 10, 14
+    r0 = int(np.clip(cy - h // 2, 0, m.shape[0] - h))
+    c0 = int(np.clip(cx - wd // 2, 0, m.shape[1] - wd))
+    crop = ["".join(str(v) for v in row) for row in m[r0 : r0 + h, c0 : c0 + wd]]
+    clean = y[y == "none"].index
+    feats = [
+        {"name": t, "this": r(X.at[EXAMPLE, k], 3), "clean": r(X.loc[clean, k].median(), 3)}
+        for k, t in FEATURE_TEXT
+    ]
+    probs = oof.loc[EXAMPLE, [f"p_{c}" for c in data.FAILURE_TYPES]]
+    top3 = probs.sort_values(ascending=False).head(3)
+    # clear examples for a screen-share: correct, confident, a visible clump at the edge
+    ok = (
+        (oof["pred"] == y)
+        & (oof["confidence"] > 0.99)
+        & (y == "Edge-Loc")
+        & (X["cl_area"] > 0.03)
+        & (X["edge_contrast"] > 0.15)
+        & (X["fail_ratio"] < 0.3)
+        & (lab["map_rows"] / lab["map_cols"]).between(0.8, 1.25)  # near-square grids only
+    )
+    gallery = lab.index[ok].to_series().sample(10, random_state=5).astype(int).tolist()
+    radial = [r(X.at[EXAMPLE, f"radial_{i}"], 3) for i in range(5)]
+    radial_clean = [r(X.loc[clean, f"radial_{i}"].median(), 3) for i in range(5)]
+    return {
+        "teaser": [[i, c] for i, c in TEASER],
+        "example": EXAMPLE,
+        "example_lot": lab.at[EXAMPLE, "lot"],
+        "example_slot": int(lab.at[EXAMPLE, "wafer_index"]),
+        "example_dies": int(die.sum()),
+        "example_fail": int(fail.sum()),
+        "shape": list(m.shape),
+        "crop": {"r0": r0, "c0": c0, "rows": crop},
+        "radial": radial,
+        "radial_clean": radial_clean,
+        "outer": [r(v, 3) for v in outer],
+        "outer_r": features.OUTER_R,
+        "cluster_mask": pack(mask),
+        "cluster_dies": int(mask.sum()),
+        "cluster_radius": r(X.at[EXAMPLE, "cl_radius"], 2),
+        "features": feats,
+        "label": y[EXAMPLE],
+        "top3": [[k[2:], r(v, 4)] for k, v in top3.items()],
+        "edge_gallery": gallery,
+        "not_edge_loc": [[i, y[i]] for i in NOT_EDGE_LOC],
+    }
 
 
 def pack(m: np.ndarray) -> str:
@@ -164,6 +243,20 @@ def main() -> int:
             ]
         )
     missed = w[w["injected_wafer"] & (w["pred"] != cfg.pattern)]
+    X = pd.read_parquet("data/processed/features_labeled.parquet")
+    intro = intro_payload(df, lab, oof, y, X)
+    maps_needed |= {i for i, _ in intro["teaser"]} | set(intro["edge_gallery"])
+    maps_needed |= {i for i, _ in intro["not_edge_loc"]}
+    baseline_metrics = json.loads(Path("reports/baseline_metrics.json").read_text())
+    intro["workflow"] = {
+        "total": int(len(df)),
+        "labeled": int(df["labeled"].sum()),
+        "partitions": baseline_metrics["partition_sizes"],
+        "n_features": len(baseline_metrics["features_used"]),
+        "params": baseline_metrics["params"],
+        "test": baseline_metrics["test_lot_grouped"],
+        "scratch_f1": baseline_metrics["per_class_test"]["Scratch"]["f1-score"],
+    }
 
     payload = {
         "start": cfg.start,
@@ -204,6 +297,7 @@ def main() -> int:
                 ["wafer_id", "lot", "wafer_index", "pred", "confidence"]
             ].itertuples(index=False)
         ],
+        "intro": intro,
         "maps": {
             str(i): [int(m.shape[0]), int(m.shape[1]), pack(m)]
             for i in sorted(maps_needed)
