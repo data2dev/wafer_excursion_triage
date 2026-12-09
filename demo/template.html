@@ -29,7 +29,8 @@ p{margin:.4em 0 0;max-width:70ch}
 .wrap{max-width:1240px;margin:0 auto}
 .tab{display:inline-block;background:var(--red);color:#fff;font-weight:600;font-size:14px;padding:4px 10px;margin-bottom:18px}
 .lede{color:var(--mut);font-size:17px;margin-top:12px}
-.byline{color:var(--mut);font-size:15px;margin-top:14px}
+.sub{font-size:clamp(17px,1.6vw,20px);margin-top:12px;max-width:60ch}
+.byline{color:var(--mut);font-size:15px;margin-top:10px}
 .byline a,.guide a,footer a,.note a{color:var(--slate)}
 .summary{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px 40px;background:var(--panel);padding:20px 22px;margin-top:22px}
 .summary p{font-size:16px}
@@ -125,7 +126,8 @@ footer{color:var(--mut);font-size:14px}
 <body>
 <header class="band"><div class="wrap">
   <div class="tab">Defect review</div>
-  <h1 id="title">Edge-Loc excursion traced to etch tool ETC03, one day after its maintenance</h1>
+  <h1 id="title">Wafer excursion triage: a worked example, from alarm to root cause</h1>
+  <p class="sub">In this example: an Edge-Loc excursion traced to etch tool ETC03, one day after its maintenance.</p>
   <p class="byline">Amit Arefin · December 2026 · <a href="https://github.com/data2dev/wafer_excursion_triage">Code on GitHub</a></p>
   <div class="summary">
     <div>
